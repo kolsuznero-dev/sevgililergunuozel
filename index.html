@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+  <title>Saliha'ma Özel</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Konfeti Kütüphanesi -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            love: {
+              50: '#fff0f1',
+              100: '#ffe0e3',
+              500: '#ff4d6d',
+              700: '#c9184a',
+              900: '#800f2f',
+            }
+          },
+          fontFamily: {
+            hand: ['"Great Vibes"', 'cursive'],
+            serif: ['"Playfair Display"', 'serif'],
+            sans: ['"Inter"', 'sans-serif'],
+          },
+          animation: {
+            'float': 'float 3s ease-in-out infinite',
+            'heartbeat': 'heartbeat 1.5s ease-in-out infinite',
+            'wobble': 'wobble 2s infinite',
+            'fade-in': 'fadeIn 1.5s ease-out forwards',
+          },
+          keyframes: {
+            float: {
+              '0%, 100%': { transform: 'translateY(0)' },
+              '50%': { transform: 'translateY(-10px)' },
+            },
+            heartbeat: {
+              '0%, 100%': { transform: 'scale(1)' },
+              '50%': { transform: 'scale(1.1)' },
+            },
+            wobble: {
+              '0%, 100%': { transform: 'rotate(-3deg)' },
+              '50%': { transform: 'rotate(3deg)' },
+            },
+            fadeIn: {
+              '0%': { opacity: '0', transform: 'translateY(10px)' },
+              '100%': { opacity: '1', transform: 'translateY(0)' },
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    .bg-heart, .bg-star {
+      position: absolute;
+      animation: fall linear infinite;
+      z-index: 0;
+      pointer-events: none;
+    }
+    .bg-heart { color: rgba(255, 77, 109, 0.2); font-size: 12px; }
+    .bg-star { color: rgba(255, 255, 200, 0.3); font-size: 10px; }
+
+    @keyframes fall {
+      0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+    }
+
+    ::-webkit-scrollbar { display: none; }
+
+    .glass-card {
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 8px 32px 0 rgba(198, 59, 59, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.4);
+    }
+
+    .first-letter {
+      color: #c9184a;
+      font-weight: 700;
+      font-family: 'Playfair Display', serif;
+      display: inline-block;
+      width: 1.2ch;
+      text-align: center;
+    }
+
+    .poem-text { word-break: break-word; line-height: 1.5; }
+  </style>
+</head>
+<body class="bg-gradient-to-br from-love-50 via-white to-love-100 text-gray-800 min-h-screen relative overflow-x-hidden font-sans selection:bg-love-100">
+
+  <!-- Loading ekranı -->
+  <div id="loading" class="fixed inset-0 bg-love-50 flex items-center justify-center text-2xl md:text-3xl font-serif text-love-700 z-50">
+    Sürpriz yükleniyor...
+  </div>
+
+  <!-- Arka Plan Kalpleri ve Yıldızlar -->
+  <div id="hearts-container" class="fixed inset-0 pointer-events-none overflow-hidden"></div>
+  <div id="stars-container" class="fixed inset-0 pointer-events-none overflow-hidden"></div>
+
+  <main class="relative z-10 min-h-screen flex flex-col justify-center items-center p-4 transition-all duration-700">
+
+    <!-- GİRİŞ -->
+    <div id="intro" class="hidden flex-col items-center justify-center text-center max-w-md w-full glass-card p-8 rounded-3xl animate-fade-in">
+      <div class="text-8xl mb-6 cursor-pointer hover:scale-110 transition-transform duration-300 drop-shadow-lg animate-wobble" onclick="openGift()">🎁</div>
+      <h1 class="text-2xl md:text-3xl font-serif text-gray-700 mb-8 leading-relaxed">
+        Sana ufak bir sürprizim var. <span class="inline-block animate-bounce">🤭</span>
+      </h1>
+      <button onclick="openGift()" class="group relative px-8 py-4 bg-love-700 text-white text-lg font-semibold rounded-full shadow-lg hover:bg-love-900 hover:shadow-love-500/40 transition-all duration-300 transform active:scale-95">
+        Kutuyu Aç
+      </button>
+    </div>
+
+    <!-- ŞİİR -->
+    <div id="poemScreen" class="hidden flex-col items-center w-full max-w-xl glass-card p-5 md:p-12 rounded-3xl shadow-2xl transition-opacity duration-1000 my-4">
+      <div class="text-center mb-6">
+        <h2 class="text-3xl md:text-5xl font-hand text-love-700 mb-2">Saliha'ma Özel</h2>
+        <div class="h-1 w-24 bg-love-500 mx-auto rounded-full opacity-50"></div>
+      </div>
+      <div class="poem-content font-serif text-[13px] sm:text-base md:text-xl text-gray-700 leading-snug md:leading-relaxed text-left w-full space-y-4 md:space-y-6">
+        <!-- Şiir bölümleri -->
+        <div class="space-y-1">
+          <p class="poem-text"><span class="first-letter">S</span>ana olan sevgim dağlardan yüce,</p>
+          <p class="poem-text"><span class="first-letter">A</span>llah'ım ikimizi çift yaratmış.</p>
+          <p class="poem-text"><span class="first-letter">L</span>ale bahçeleri bile yetmez gülüşüne;</p>
+          <p class="poem-text"><span class="first-letter">İ</span>nanamıyorum kalbimdeki bu ateş,</p>
+          <p class="poem-text"><span class="first-letter">H</span>atıralarımız bir ömür süre.</p>
+        </div>
+        <div class="space-y-1">
+          <p class="poem-text"><span class="first-letter">A</span>h keşke yanımda olsan her zaman sevgilim,</p>
+          <p class="poem-text"><span class="first-letter">S</span>arılsam kanatlarına her gün.</p>
+          <p class="poem-text"><span class="first-letter">E</span>n az benim kadar heyecanlı gönlüm,</p>
+          <p class="poem-text"><span class="first-letter">N</span>e olur birlikte atsın yüreğimiz her an.</p>
+        </div>
+        <div class="space-y-1">
+          <p class="poem-text"><span class="first-letter">İ</span>nan seni ne kadar çok sevdiğimi,</p>
+          <p class="poem-text"><span class="first-letter">Ç</span>ok bile az gelir.</p>
+          <p class="poem-text"><span class="first-letter">O</span>lasılıksız, sonsuz kalır,</p>
+          <p class="poem-text"><span class="first-letter">K</span>ırılır tüm saatler bilse seni ne kadar sevdiğimi.</p>
+        </div>
+        <div class="space-y-1">
+          <p class="poem-text"><span class="first-letter">S</span>adece değil bugün,</p>
+          <p class="poem-text"><span class="first-letter">E</span>bedi, ezeli; her zamanda sevgimiz sonsuz sürecek.</p>
+          <p class="poem-text"><span class="first-letter">V</span>arsayılan gerçekleri aşkımız silecek bir gün,</p>
+          <p class="poem-text"><span class="first-letter">İ</span>leriyi görmediğimiz siste sevgimiz rehberimiz olacak.</p>
+        </div>
+        <div class="space-y-1">
+          <p class="poem-text"><span class="first-letter">Y</span>eniden takvim gösterecek o günü,</p>
+          <p class="poem-text"><span class="first-letter">O</span>n Dört Şubatı.</p>
+          <p class="poem-text"><span class="first-letter">R</span>akamlar, harfler yetmez seni tanıtmaya bir tanem,</p>
+          <p class="poem-text"><span class="first-letter">U</span>mrumda değil, yaşadıkça bize her gün sevgililer günü.</p>
+          <p class="poem-text"><span class="first-letter">M</span>utluluğum sensin Saliha'm, oldun hayatımın anlamı.</p>
+        </div>
+      </div>
+      <div class="mt-8 text-center w-full">
+        <button onclick="finish()" class="w-full md:w-auto px-10 py-3 bg-gray-800 text-white rounded-full font-serif italic hover:bg-love-700 transition-colors duration-300 shadow-lg">
+          Şiiri okudum
+        </button>
+      </div>
+    </div>
+
+    <!-- FİNAL -->
+    <div id="final" class="hidden flex-col items-center justify-center text-center max-w-md w-full glass-card p-10 rounded-3xl animate-fade-in relative overflow-hidden">
+      <div class="text-6xl mb-6 animate-heartbeat text-love-500">❤️</div>
+      <div class="final-text font-serif text-xl md:text-2xl text-gray-800 leading-relaxed mb-8">
+        <p class="mb-6 font-semibold">İyi ki varsın canımın içi.</p>
+        <p class="mb-4 text-gray-600 text-lg">Sevgililer günümüz sadece bu günle sınırlı değil her gündür.</p>
+        <p class="mb-6 text-gray-600 text-lg">Seni sadece bugün değil her gün seviyorum ve hayatımın sonuna kadar da sevmeye devam edeceğim.</p>
+        <p class="text-love-700 font-hand text-4xl mt-8 transform -rotate-2">- Gökdeniz</p>
+      </div>
+    </div>
+
+  </main>
+
+  <audio id="music" loop>
+    <source src="music.mp3" type="audio/mpeg">
+  </audio>
+
+  <script>
+    const music = document.getElementById("music");
+    const introScreen = document.getElementById("intro");
+    const poemScreen = document.getElementById("poemScreen");
+    const finalScreen = document.getElementById("final");
+    const heartsContainer = document.getElementById("hearts-container");
+    const starsContainer = document.getElementById("stars-container");
+    const loadingScreen = document.getElementById("loading");
+
+    // Yavaş internet için loading ekranı
+    window.addEventListener("load", () => {
+      setTimeout(() => {
+        loadingScreen.classList.add("hidden");
+        introScreen.classList.remove("hidden");
+        introScreen.classList.add("flex");
+      }, 3000); // 3.5 saniye bekleme
+    });
+
+    function createFallingHearts() {
+      for (let i = 0; i < 15; i++) {
+        const heart = document.createElement('div');
+        heart.innerHTML = '❤';
+        heart.className = 'bg-heart';
+        heart.style.left = Math.random() * 100 + 'vw';
+        heart.style.animationDuration = (Math.random() * 3 + 4) + 's';
+        heart.style.fontSize = (Math.random() * 20 + 10) + 'px';
+        heart.style.animationDelay = Math.random() * 5 + 's';
+        heartsContainer.appendChild(heart);
+      }
+    }
+
+    function createFinalParticles() {
+      const particleCount = 10;
+      for (let i = 0; i < particleCount; i++) {
+        const star = document.createElement('div');
+        star.innerHTML = Math.random() > 0.5 ? '★' : '❤';
+        star.className = 'bg-star';
+        star.style.left = Math.random() * 80 + 10 + 'vw';
+        star.style.top = Math.random() * 60 + 10 + 'vh';
+        star.style.fontSize = (Math.random() * 16 + 8) + 'px';
+        starsContainer.appendChild(star);
+        setTimeout(() => star.remove(), 4000);
+      }
+    }
+
+    setInterval(createFinalParticles, 500);
+    createFallingHearts();
+
+    function openGift() {
+      introScreen.classList.add("hidden");
+      poemScreen.classList.remove("hidden");
+      poemScreen.classList.add("flex");
+      music.volume = 0.4;
+      music.play().catch(() => console.log("Müzik için kullanıcı etkileşimi gerekiyor."));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function finish() {
+      poemScreen.classList.add("hidden");
+      poemScreen.classList.remove("flex");
+      finalScreen.classList.remove("hidden");
+      finalScreen.classList.add("flex");
+      music.volume = 0.6;
+      fireConfetti();
+    }
+
+    function fireConfetti() {
+      var duration = 5 * 1000;
+      var animationEnd = Date.now() + duration;
+      var defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 50 };
+      function randomInRange(min, max) { return Math.random() * (max - min) + min; }
+      var interval = setInterval(function() {
+        var timeLeft = animationEnd - Date.now();
+        if (timeLeft <= 0) return clearInterval(interval);
+        var particleCount = 50 * (timeLeft / duration);
+        confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 } }));
+        confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 } }));
+      }, 250);
+    }
+  </script>
+
+</body>
+</html>
